@@ -135,3 +135,39 @@ const char *action_name(action_t a) {
     }
     return action_names[a];
 }
+
+uint32_t get_field(uint32_t word, int pos, int width){
+    if (pos < 0 || width <= 0 || width > 32 || pos + width > 32)
+        return 0;
+    uint32_t mask = (width == 32) ? 0xFFFFFFFF : (1u << width) - 1;
+    return (word >> pos) & mask;
+}
+
+uint32_t set_field(uint32_t word, int pos, int width, uint32_t value){
+    if (pos < 0 || width <= 0 || width > 32 || pos + width > 32)
+        return word;
+    uint32_t mask = (width == 32) ? 0xFFFFFFFF : (1u << width) - 1;
+    return (word & ~(mask << pos)) | ((value & mask) << pos);
+}
+
+uint32_t status_pack(status_t s){
+    uint32_t w = 0;
+    w = set_field(w, ST_STATE_POS, ST_STATE_W, (uint32_t)s.state);
+    w = set_field(w, ST_CONTACTOR_POS, 1, (uint32_t)s.contactor);
+    w = set_field(w, ST_THROTTLE_POS, 1, (uint32_t)s.throttle);
+    w = set_field(w, ST_FAULT_POS, 1, (uint32_t)s.fault);
+    w = set_field(w, ST_PLUGGED_POS, 1, (uint32_t)s.plugged);
+
+    return w;
+}
+
+status_t status_unpack(uint32_t word){
+    status_t status;
+    status.state = (state_t)get_field(word, ST_STATE_POS, ST_STATE_W);
+    status.contactor = get_field(word, ST_CONTACTOR_POS, 1);
+    status.throttle = get_field(word, ST_THROTTLE_POS, 1);
+    status.fault = get_field(word, ST_FAULT_POS, 1);
+    status.plugged = get_field(word, ST_PLUGGED_POS, 1);
+    
+    return status;
+}
