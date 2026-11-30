@@ -1,0 +1,3 @@
+I used a balanced binary tree in seating order where each node counts the guests still seated below it, so finding the next guest to leave is about 20 steps among a million guests no matter how large the k value is, and whole laps are skipped with `((k-1) % m)` where m is the number of guests  still seated.
+
+ I optimized the program for speed and kept the memory usage reasonable by storing each name inside its own node, but gave up the leanness of a singly linked circle. Every guest pays for two pointers and a count, and guests who leave stay in the tree, marked by the counts, until everyone is freed at the end.
